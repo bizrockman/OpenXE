@@ -1610,6 +1610,33 @@ class YUI {
             }
           }
         }
+        // Einkaufspreis und DB mitliefern. Nach einer Inline-Aenderung rechnet
+        // ANABREGSNeuberechnen den Deckungsbeitrag serverseitig neu, die Anzeige
+        // zog bisher aber erst beim Neuladen der Seite nach.
+        if(in_array($module, ['auftrag','angebot','rechnung','gutschrift'], true)
+          && $this->app->erp->RechteVorhanden($module,'einkaufspreise')) {
+          $marginRows = $this->app->DB->SelectArr(
+            sprintf(
+              "SELECT b.id, %s AS `einkaufspreis`, CONCAT(%s,'%%') AS `db`
+              FROM `%s` AS `b`
+              WHERE b.`%s` = %d AND b.id IN (%s)",
+              $this->FormatPreis('b.einkaufspreis'),
+              $this->app->erp->FormatPreis('ROUND(b.deckungsbeitrag*100,2)', 2),
+              $module.'_position',
+              $module, $id, implode(', ', array_unique($positionsIds))
+            )
+          );
+          if(!empty($marginRows)) {
+            foreach($marginRows as $marginRow) {
+              $ret[] = [
+                'ekdb' => 1,
+                'posid' => (int)$marginRow['id'],
+                'einkaufspreis' => $marginRow['einkaufspreis'],
+                'db' => $marginRow['db'],
+              ];
+            }
+          }
+        }
       }
       echo json_encode($ret);
       $this->app->ExitXentral();
@@ -15284,6 +15311,14 @@ source: "index.php?module=ajax&action=filter&filtername=' . $filter . $extendurl
                       var eltmp = data[ind];
                       if(typeof eltmp.elid != 'undefined' && typeof eltmp.value != 'undefined') {
                         $('#'+eltmp.elid).text(eltmp.value);
+                      }
+                      /* Einkaufspreis steht in der bearbeitbaren Zelle split8, der DB rechts daneben */
+                      if(typeof eltmp.ekdb != 'undefined' && typeof eltmp.posid != 'undefined') {
+                        var ekcell = $('#'+eltmp.posid+'split8');
+                        if(ekcell.length && !ekcell.find('form').length) {
+                          ekcell.text(eltmp.einkaufspreis);
+                          ekcell.next('td').text(eltmp.db);
+                        }
                       }
                     }
                     aktuallisierePreise();
