@@ -15326,9 +15326,9 @@ source: "index.php?module=ajax&action=filter&filtername=' . $filter . $extendurl
                       if(typeof eltmp.elid != 'undefined' && typeof eltmp.value != 'undefined') {
                         $('#'+eltmp.elid).text(eltmp.value);
                       }
-                      /* Einkaufspreis steht in der bearbeitbaren Zelle split8, der DB rechts daneben */
+                      /* Einkaufspreis steht in der bearbeitbaren Zelle split9 (Handler: Spalte = split - 1, case 8), der DB rechts daneben */
                       if(typeof eltmp.ekdb != 'undefined' && typeof eltmp.posid != 'undefined') {
-                        var ekcell = $('#'+eltmp.posid+'split8');
+                        var ekcell = $('#'+eltmp.posid+'split9');
                         if(ekcell.length && !ekcell.find('form').length) {
                           ekcell.text(eltmp.einkaufspreis);
                           ekcell.next('td').text(eltmp.db);
