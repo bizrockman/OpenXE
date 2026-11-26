@@ -6,8 +6,10 @@
   <style>
     #artikeltabellebilder > tbody > tr > td:nth-child(2) 
     {
-      min-height:54px;
-      display:inline-block;
+      /* Tabellenzelle bleibt table-cell, sonst ist sie nur so breit wie das Bild
+         und rechts daneben scheint der Tabellenhintergrund durch. height wirkt
+         bei Tabellenzellen als Mindesthoehe. */
+      height:54px;
     }
   </style>
 <!-- ende gehort zu tabview -->
