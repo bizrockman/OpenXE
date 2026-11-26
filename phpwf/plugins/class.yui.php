@@ -2916,10 +2916,22 @@ class YUI {
                         trim(b.menge)+0 as menge,
                         ".$this->FormatPreis($preiscell)." as preis,
                         b.waehrung,
-                        b.rabatt as rabatt,
-                        '' AS Einkaufspreis,
+                        b.rabatt as rabatt,";
+            // Einkaufspreis und Deckungsbeitrag wie im Auftrag anzeigen. Bisher
+            // standen hier fuer alle Belege leere Platzhalter (15f4ef55).
+            // proformarechnung_position hat diese Spalten nicht.
+            if (($module == "rechnung" || $module == "gutschrift")
+                && $this->app->erp->RechteVorhanden($module,'einkaufspreise')) {
+                $sql .= $this->FormatPreis('b.einkaufspreis')." as einkaufspreis,
+                        CONCAT(".$this->app->erp->FormatPreis("ROUND(b.deckungsbeitrag*100,2)",2).",'%') AS DB,
+                        ";
+            } else if ($module == "rechnung" || $module == "gutschrift") {
+                $sql .= "'-' AS 'einkaufspreis', '-' AS 'DB',";
+            } else {
+                $sql .= "'' AS Einkaufspreis,
                         '' AS DB,
                         ";
+            }
         }
         $sql .=  "b.id as id
             FROM $table b
